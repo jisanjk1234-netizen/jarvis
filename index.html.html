@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic Tac Toe</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: radial-gradient(circle at center, #1a0033, #000010);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: white;
+    }
+    #home, #game {
+      text-align: center;
+    }
+    button {
+      padding: 15px 30px;
+      font-size: 20px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      background: linear-gradient(45deg, #00f, #0ff);
+      color: white;
+      font-weight: bold;
+      text-shadow: 0 0 10px #00f;
+      box-shadow: 0 0 20px #00f;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 20px;
+      width: 90vw;
+      max-width: 320px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .cell {
+      width: 100%;
+      aspect-ratio: 1/1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2.5em;
+      font-weight: bold;
+      cursor: pointer;
+      color: white;
+      text-shadow: 0 0 10px cyan;
+    }
+    .winner {
+      color: lime;
+      text-shadow: 0 0 15px lime;
+    }
+    #status {
+      margin-top: 15px;
+      font-size: 1.2em;
+    }
+  </style>
+</head>
+<body>
+  <!-- Home Page -->
+  <div id="home">
+    <h1>Tic Tac Toe</h1>
+    <button onclick="startGame()">Start Game</button>
+  </div>
+
+  <!-- Game Page -->
+  <div id="game" style="display:none;">
+    <h2>Tic Tac Toe</h2>
+    <div class="board" id="board"></div>
+    <p id="status">Player X's turn</p>
+    <button onclick="resetGame()">Restart</button>
+  </div>
+
+  <script>
+    let currentPlayer = "X";
+    let board = ["", "", "", "", "", "", "", "", ""];
+    let gameActive = true;
+
+    function startGame() {
+      document.getElementById("home").style.display = "none";
+      document.getElementById("game").style.display = "block";
+      createBoard();
+    }
+
+    function createBoard() {
+      const boardDiv = document.getElementById("board");
+      boardDiv.innerHTML = "";
+      board.forEach((cell, index) => {
+        const div = document.createElement("div");
+        div.classList.add("cell");
+        div.setAttribute("data-index", index);
+        div.addEventListener("click", handleClick);
+        boardDiv.appendChild(div);
+      });
+    }
+
+    function handleClick(e) {
+      const index = e.target.getAttribute("data-index");
+      if (board[index] !== "" || !gameActive) return;
+      board[index] = currentPlayer;
+      e.target.textContent = currentPlayer;
+      if (checkWin()) {
+        document.getElementById("status").textContent = `Player ${currentPlayer} Wins!`;
+        document.querySelectorAll(".cell").forEach(cell => cell.removeEventListener("click", handleClick));
+        gameActive = false;
+        return;
+      }
+      if (!board.includes("")) {
+        document.getElementById("status").textContent = "It's a Draw!";
+        return;
+      }
+      currentPlayer = currentPlayer === "X" ? "O" : "X";
+      document.getElementById("status").textContent = `Player ${currentPlayer}'s turn`;
+    }
+
+    function checkWin() {
+      const winningCombinations = [
+        [0,1,2],[3,4,5],[6,7,8], // rows
+        [0,3,6],[1,4,7],[2,5,8], // cols
+        [0,4,8],[2,4,6]          // diagonals
+      ];
+      return winningCombinations.some(combination => {
+        if (board[combination[0]] && board[combination[0]] === board[combination[1]] && board[combination[0]] === board[combination[2]]) {
+          combination.forEach(i => {
+            document.querySelector(`[data-index="${i}"]`).classList.add("winner");
+          });
+          return true;
+        }
+        return false;
+      });
+    }
+
+    function resetGame() {
+      currentPlayer = "X";
+      board = ["", "", "", "", "", "", "", "", ""];
+      gameActive = true;
+      document.getElementById("status").textContent = "Player X's turn";
+      createBoard();
+    }
+  </script>
+</body>
+</html>
